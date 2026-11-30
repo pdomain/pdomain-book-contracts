@@ -12,7 +12,7 @@
 - **Disposition:** Retained as authoritative repository conventions.
 
 Read this with [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and the
-documentation rules in [`AGENTIC-DOCS.md`](AGENTIC-DOCS.md).
+documentation rules in [`AGENT-PRACTICE-DOCS.md`](AGENT-PRACTICE-DOCS.md).
 
 ## Rule: No heavy dependency, ever
 

@@ -44,7 +44,7 @@ packages = ["pdomain_book_contracts"]
 [tool.hatch.build.targets.sdist]
 exclude = [
     "/.docgraph",
-    "/.agentic-docs",
+    "/.agent-practice-docs",
     "/.worktrees",
     "**/.venv",
     "**/.venv-container",
