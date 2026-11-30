@@ -57,7 +57,7 @@ pip install pdomain-book-contracts
 
 ```bash
 just setup   # install the lock and hooks
-just ci      # setup, hooks, lint-check, typecheck, test, build, docgraph
+just ci      # setup, hooks, lint-check, typecheck, test, build, agentic-docs
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command reference.

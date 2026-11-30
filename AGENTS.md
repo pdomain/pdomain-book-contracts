@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-11-12
+---
+
 # AGENTS — pdomain-book-contracts
 
 ## Agent Index
@@ -30,7 +38,7 @@ This file is the canonical agent-guidance entry point.
 
 Codex and other AI coding assistants: read [`CLAUDE.md`](CLAUDE.md),
 [`CODEX.md`](CODEX.md), [`CONVENTIONS.md`](CONVENTIONS.md), and
-[`DOCGRAPH.md`](DOCGRAPH.md) in this directory for docgraph-specific and
+[`AGENTIC-DOCS.md`](AGENTIC-DOCS.md) in this directory for agentic-docs-specific and
 tool-specific context.
 
 - Python package: `pdomain_book_contracts/`.
@@ -43,7 +51,7 @@ tool-specific context.
 - `just typecheck` runs basedpyright in strict mode.
 - `just build` builds the package.
 - `just ci` runs setup, pre-commit checks, read-only lint, typecheck, test, build, and
-  `docgraph check --strict`.
+  `agentic-docs check --strict`.
 - Use `uv run` for Python tools and scripts.
 - Route new durable reader-facing documents through `writing-docs:write-readably`.
 - Route edits of existing prose through `writing-docs:edit-for-readability`.
