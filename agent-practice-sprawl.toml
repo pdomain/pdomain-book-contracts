@@ -1,0 +1,194 @@
+[growth]
+mode = "observe"
+dup_min_lines = 8
+source = ["**/*.c", "**/*.cc", "**/*.cjs", "**/*.cpp", "**/*.cts", "**/*.go", "**/*.h", "**/*.hpp", "**/*.java", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.mts", "**/*.py", "**/*.rb", "**/*.rs", "**/*.sh", "**/*.ts", "**/*.tsx"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = ["docs/**/templates/**"]
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = true
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 616
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.pdomain_book_contracts"
+paths = []
+tests = ["tests/test_licensing.py"]
+budget_lines = 30
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.geometry"
+paths = []
+tests = ["tests/geometry/**"]
+budget_lines = 549
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.geometry module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.layout"
+paths = []
+tests = ["tests/layout/**"]
+budget_lines = 455
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.layout module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.matching"
+paths = []
+tests = ["tests/matching/**"]
+budget_lines = 3974
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.matching module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.ocr"
+paths = []
+tests = ["tests/ocr/**"]
+budget_lines = 391
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.ocr module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.sources"
+paths = []
+tests = ["tests/pgdp/**"]
+budget_lines = 1522
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.sources module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.text"
+paths = []
+tests = ["tests/text/**"]
+budget_lines = 181
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.text module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_book_contracts.typography"
+paths = []
+tests = ["tests/typography/**"]
+budget_lines = 3341
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_book_contracts.typography module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "pdomain_book_contracts.annotation"
+paths = ["pdomain_book_contracts/annotation/**"]
+budget_lines = 253
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.ocr", "pdomain_book_contracts.typography"]
+
+[[module]]
+name = "pdomain_book_contracts.geometry"
+paths = ["pdomain_book_contracts/geometry/**"]
+budget_lines = 1229
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.matching", "pdomain_book_contracts.ocr", "pdomain_book_contracts.typography"]
+
+[[module]]
+name = "pdomain_book_contracts.layout"
+paths = ["pdomain_book_contracts/layout/**"]
+budget_lines = 653
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.annotation", "pdomain_book_contracts.matching", "pdomain_book_contracts.sources"]
+
+[[module]]
+name = "pdomain_book_contracts.matching"
+paths = ["pdomain_book_contracts/matching/**"]
+budget_lines = 6797
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "pdomain_book_contracts.ocr"
+paths = ["pdomain_book_contracts/ocr/**"]
+budget_lines = 716
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "pdomain_book_contracts.sources"
+paths = ["pdomain_book_contracts/sources/**"]
+budget_lines = 2589
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.matching"]
+
+[[module]]
+name = "pdomain_book_contracts.text"
+paths = ["pdomain_book_contracts/text/**"]
+budget_lines = 289
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.ocr"]
+
+[[module]]
+name = "pdomain_book_contracts.typography"
+paths = ["pdomain_book_contracts/typography/**"]
+budget_lines = 3574
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.matching", "pdomain_book_contracts.sources"]
+
+[[module]]
+name = "pdomain_book_contracts"
+paths = ["pdomain_book_contracts/**"]
+budget_lines = 191
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_book_contracts.geometry", "pdomain_book_contracts.ocr"]
+
+[[module]]
+name = "scripts"
+paths = ["scripts/**"]
+budget_lines = 188
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Set by agent-practice-sprawl init 2026-12-03: current size plus 15%. Owner to review."

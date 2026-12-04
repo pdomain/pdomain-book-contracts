@@ -1,0 +1,670 @@
+{
+  "graph_rule": 1,
+  "sections": {
+    "arch-api-break": {},
+    "arch-crossing": {},
+    "arch-dead-code": {
+      "pdomain_book_contracts/geometry/bounding_box.py::source_type": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/point.py::source_type": {
+        "value": 1
+      },
+      "pdomain_book_contracts/ocr/character.py::source_type": {
+        "value": 1
+      }
+    },
+    "arch-dead-shim": {},
+    "arch-divergent": {},
+    "arch-middle-man": {
+      "pdomain_book_contracts/layout/text_hints.py::_LayoutModel": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/spans.py::CanonicalModel": {
+        "value": 1
+      }
+    },
+    "arch-passthrough": {
+      "pdomain_book_contracts/geometry/bounding_box.py::<module>": {
+        "value": 6
+      },
+      "pdomain_book_contracts/layout/text_hints.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/spans.py::<module>": {
+        "value": 1
+      }
+    },
+    "arch-repeated-literal": {},
+    "arch-shim": {},
+    "arch-single-impl": {},
+    "arch-unstable-interface": {},
+    "arch-unused-dependency": {},
+    "arch-version-pair": {},
+    "boundary-edges": {},
+    "boundary-edges-full": {},
+    "clones": {
+      "pdomain_book_contracts/geometry/bounding_box.py <> pdomain_book_contracts/geometry/bounding_box.py": {
+        "value": 20
+      },
+      "pdomain_book_contracts/matching/alignment.py <> pdomain_book_contracts/typography/records.py": {
+        "value": 9
+      },
+      "pdomain_book_contracts/matching/engine.py <> pdomain_book_contracts/matching/pgdp_bounded.py": {
+        "value": 41
+      },
+      "pdomain_book_contracts/matching/models.py <> pdomain_book_contracts/matching/models.py": {
+        "value": 24
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py <> pdomain_book_contracts/matching/pgdp_bounded.py": {
+        "value": 14
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py <> pdomain_book_contracts/matching/pgdp_continuations.py": {
+        "value": 10
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py <> pdomain_book_contracts/sources/pgdp/f2/tokens.py": {
+        "value": 24
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py <> pdomain_book_contracts/sources/pgdp/offsets.py": {
+        "value": 74
+      },
+      "pdomain_book_contracts/typography/exchange.py <> pdomain_book_contracts/typography/exchange.py": {
+        "value": 20
+      }
+    },
+    "edges": {
+      "pdomain_book_contracts.annotation -> pdomain_book_contracts.layout : pdomain_book_contracts/layout/types.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.geometry -> pdomain_book_contracts : pdomain_book_contracts/_schemas.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.geometry : pdomain_book_contracts/geometry/bounding_box.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.layout : pdomain_book_contracts/layout/text_hints.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.sources : pdomain_book_contracts/sources/pgdp/f2/tokens.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/annotations.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/normalization.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/records.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/spans.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.ocr -> pdomain_book_contracts : pdomain_book_contracts/_schemas.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.ocr -> pdomain_book_contracts.annotation : pdomain_book_contracts/annotation/provenance.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.ocr -> pdomain_book_contracts.geometry : pdomain_book_contracts/geometry/bounding_box.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.ocr -> pdomain_book_contracts.text : pdomain_book_contracts/text/label_normalization.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.sources -> pdomain_book_contracts.layout : pdomain_book_contracts/layout/text_hints.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.sources -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/labels.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.sources -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/records.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.sources -> pdomain_book_contracts.typography : pdomain_book_contracts/typography/spans.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.typography -> pdomain_book_contracts.annotation : pdomain_book_contracts/annotation/provenance.py": {
+        "value": 1
+      },
+      "pdomain_book_contracts.typography -> pdomain_book_contracts.geometry : pdomain_book_contracts/geometry/bounding_box.py": {
+        "value": 1
+      }
+    },
+    "exceptions": {},
+    "fork-or-upstream": {},
+    "functions": {
+      "pdomain_book_contracts/matching/alignment.py::align_tokens": {
+        "value": 22
+      },
+      "pdomain_book_contracts/matching/engine.py::match_documents": {
+        "value": 26
+      },
+      "pdomain_book_contracts/matching/legacy_projection.py::project_match_graph_onto_page": {
+        "value": 16
+      },
+      "pdomain_book_contracts/matching/models.py::_validate_search_evidence": {
+        "value": 23
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py::_validate_continuation": {
+        "value": 21
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_group_disposition": {
+        "value": 16
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_project_styles": {
+        "value": 18
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/structure.py::layout_hints_from_tokens": {
+        "value": 35
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::_build_opaque_tag_index": {
+        "value": 20
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::_tokenize_characters": {
+        "value": 53
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::_decode_json_string": {
+        "value": 21
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::_skip_json_string": {
+        "value": 21
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::read_lexical_index": {
+        "value": 18
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::read_lexical_json": {
+        "value": 20
+      },
+      "pdomain_book_contracts/typography/book_manifest.py::_validate_manifest": {
+        "value": 24
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_bundle": {
+        "value": 34
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_bundle#2": {
+        "value": 37
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_page_geometry": {
+        "value": 38
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_word_geometry": {
+        "value": 19
+      },
+      "pdomain_book_contracts/typography/exchange.py::validate_against": {
+        "value": 38
+      },
+      "pdomain_book_contracts/typography/records.py::_parse_json_object_member_ranges": {
+        "value": 17
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_alignment_artifacts": {
+        "value": 17
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_f2_artifact": {
+        "value": 23
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_page_source_slices": {
+        "value": 18
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_path_operations": {
+        "value": 16
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_record": {
+        "value": 20
+      },
+      "pdomain_book_contracts/typography/review.py::_validate_revision": {
+        "value": 32
+      },
+      "pdomain_book_contracts/typography/review.py::_validate_word": {
+        "value": 16
+      },
+      "scripts/release-common.sh::pdomain_release_main": {
+        "value": 22
+      }
+    },
+    "module-capability": {},
+    "module-cluster": {
+      "pdomain_book_contracts.annotation::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.geometry::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.layout::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.matching::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.ocr::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.sources::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.text::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts.typography::clusters": {
+        "value": 1
+      },
+      "pdomain_book_contracts::clusters": {
+        "value": 0
+      },
+      "scripts::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.geometry::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.layout::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.matching::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.ocr::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.sources::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.text::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts.typography::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_book_contracts::clusters": {
+        "value": 0
+      }
+    },
+    "module-cochange": {},
+    "module-consumer": {},
+    "module-prefixes": {},
+    "module-surface": {
+      "pdomain_book_contracts.annotation::export": {
+        "value": 12
+      },
+      "pdomain_book_contracts.geometry::export": {
+        "value": 2
+      },
+      "pdomain_book_contracts.layout::export": {
+        "value": 21
+      },
+      "pdomain_book_contracts.matching::export": {
+        "value": 65
+      },
+      "pdomain_book_contracts.ocr::export": {
+        "value": 11
+      },
+      "pdomain_book_contracts.sources::export": {
+        "value": 31
+      },
+      "pdomain_book_contracts.text::export": {
+        "value": 17
+      },
+      "pdomain_book_contracts.typography::export": {
+        "value": 62
+      },
+      "pdomain_book_contracts::export": {
+        "value": 4
+      }
+    },
+    "reimplementation": {
+      "pdomain_book_contracts/licensing.py::_load_spdx_ids#json-io": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/models.py::_validate_evidence_path#path-contain": {
+        "value": 1
+      }
+    },
+    "smell-async": {},
+    "smell-changelog-comment": {},
+    "smell-cognitive-complexity": {
+      "pdomain_book_contracts/geometry/bounding_box.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/layout/regions.py::caption_for_figure": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/alignment.py::align_tokens": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_grapheme_alignment_operations": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_project_comparison_operations": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::match_documents": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/legacy_projection.py::project_match_graph_onto_page": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/models.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py::_decode_round": {
+        "value": 1
+      },
+      "pdomain_book_contracts/ocr/provenance.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/parser.py::_parse_tokens": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/structure.py::layout_hints_from_tokens": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::_build_opaque_tag_index": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::_tokenize_characters": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::_decode_json_string": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::_skip_json_string": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::read_lexical_index": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::read_lexical_json": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/exchange.py::<module>": {
+        "value": 2
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_page_geometry": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/exchange.py::validate_against": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/normalization.py::build_comparison_view": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_parse_json_object_member_ranges": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_alignment_artifacts": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_f2_artifact": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_page_source_slices": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_parser_evidence": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::_validate_path_operations": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/review.py::<module>": {
+        "value": 1
+      },
+      "tests/matching/test_matching_continuations.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-cognitive-complexity-full": {},
+    "smell-commented-out-code": {},
+    "smell-commented-out-code-full": {},
+    "smell-complex-boolean": {
+      "pdomain_book_contracts/typography/exchange.py::_validate_relative_path": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/exchange.py::_validate_word_geometry": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/review.py::_validate_revision": {
+        "value": 1
+      }
+    },
+    "smell-deep-nesting": {
+      "pdomain_book_contracts/matching/engine.py::match_documents": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/structure.py::layout_hints_from_tokens": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::_tokenize_characters": {
+        "value": 1
+      }
+    },
+    "smell-doc-signature-mismatch": {
+      "pdomain_book_contracts/geometry/bounding_box.py::contains_point": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::crop_bottom": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::crop_top": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::from_shapely": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::refine": {
+        "value": 1
+      },
+      "pdomain_book_contracts/ocr/glyph_annotations.py::_migrate_ligature_kind_value": {
+        "value": 1
+      },
+      "pdomain_book_contracts/ocr/glyph_annotations.py::from_dict": {
+        "value": 2
+      },
+      "pdomain_book_contracts/ocr/glyph_annotations.py::validate": {
+        "value": 1
+      }
+    },
+    "smell-file-complexity": {
+      "pdomain_book_contracts/geometry/bounding_box.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/point.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/alignment.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/legacy_projection.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/models.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_visible.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/structure.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/tokens.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/offsets.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/book_manifest.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/exchange.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/normalization.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/review.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-furb": {
+      "pdomain_book_contracts/sources/pgdp/rounds.py::remove_leading_trailing_asterisk": {
+        "value": 1
+      }
+    },
+    "smell-hedging-comment": {},
+    "smell-narrating-comment": {},
+    "smell-numbered-name": {},
+    "smell-or-true": {
+      "scripts/release-common.sh::<module>": {
+        "value": 1
+      }
+    },
+    "smell-perf": {},
+    "smell-placeholder": {},
+    "smell-skipped-test": {},
+    "smell-suppression": {
+      "pdomain_book_contracts/annotation/roles.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/point.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/layout/types.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/layout/types.py::__post_init__": {
+        "value": 4
+      },
+      "pdomain_book_contracts/matching/models.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_continuations.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/ocr/provenance.py::__post_init__": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/book_manifest.py::<module>": {
+        "value": 1
+      },
+      "pdomain_book_contracts/typography/records.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-swallowed-exception": {},
+    "smell-swallowed-exception-full": {},
+    "smell-test-without-assertion": {
+      "tests/ocr/test_ocr_glyph_annotations.py::<module>": {
+        "value": 3
+      },
+      "tests/typography/test_typography_exchange.py::<module>": {
+        "value": 1
+      },
+      "tests/typography/test_typography_records.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-todo-without-owner": {
+      "pdomain_book_contracts/matching/match_type.py::<module>": {
+        "value": 2
+      }
+    },
+    "smell-too-many-parameters": {
+      "pdomain_book_contracts/geometry/bounding_box.py::from_ltrb": {
+        "value": 1
+      },
+      "pdomain_book_contracts/geometry/bounding_box.py::from_ltwh": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/alignment.py::align_tokens.add_transition": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_graph_from_paths": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_quarantined_fallback": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_search_evidence": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/engine.py::_transitions": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/legacy_projection.py::_apply_in_place": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/legacy_projection.py::_write_evidence": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py::_core_or_exhausted_window": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py::_core_window": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py::_result_from_windows": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_bounded.py::_unsearched_exhausted_window": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_add_relations": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_compose": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_group_disposition": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::_work": {
+        "value": 1
+      },
+      "pdomain_book_contracts/matching/pgdp_layout_projection.py::compose_pgdp_alignments": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/parser.py::_record_from_json_page": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/parser.py::_span_from_active": {
+        "value": 1
+      },
+      "pdomain_book_contracts/sources/pgdp/f2/parser.py::parse_page": {
+        "value": 1
+      }
+    },
+    "smell-too-many-returns": {
+      "pdomain_book_contracts/matching/pgdp_continuations.py::_boundary_between": {
+        "value": 1
+      }
+    },
+    "smell-vague-name": {
+      "pdomain_book_contracts/data/__init__.py::<module>": {
+        "value": 1
+      }
+    },
+    "vendor-or-clean-room": {}
+  },
+  "version": 1
+}

@@ -94,6 +94,12 @@ pre-commit-check:
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai pre-commit-check; fi
     uv run pre-commit run --all-files
 
+# Compare the repo with the Agent Practice Sprawl baseline. Pass check options, such as --format json.
+agent-practice-sprawl *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec agent-practice-sprawl check --no-update "$@"
+
 [default]
 ci:
     #!/usr/bin/env bash
@@ -101,6 +107,13 @@ ci:
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai ci; fi
     just --quiet setup pre-commit-check lint-check typecheck test build
     agent-practice-docs check --strict
+    just --quiet agent-practice-sprawl --strict
+
+check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai check; fi
+    just --quiet ci
 
 ci-slow:
     #!/usr/bin/env bash
