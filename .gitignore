@@ -16,3 +16,5 @@ build/
 pdomain_book_contracts/_version.py
 /.docgraph/
 /.agent-practice-docs/
+
+/.env.just

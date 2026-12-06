@@ -1,5 +1,6 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set positional-arguments
+set dotenv-filename := ".env.just"
 
 # Copy this wrapper and install-hooks with the shell setting to sibling justfiles.
 [private]
@@ -76,11 +77,11 @@ typecheck:
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai typecheck; fi
     uv run basedpyright
 
-test:
+test *args:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai test; fi
-    uv run pytest -n auto --cov
+    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai test "$@"; fi
+    exec scripts/with-build-scratch uv run pytest -n auto --cov "$@"
 
 build:
     #!/usr/bin/env bash
@@ -105,7 +106,9 @@ ci:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai ci; fi
-    just --quiet setup pre-commit-check lint-check typecheck test build
+    just --quiet setup pre-commit-check lint-check typecheck
+    just --quiet test
+    just --quiet build
     agent-practice-docs check --strict
     just --quiet agent-practice-sprawl --strict
 
@@ -151,3 +154,11 @@ release-major:
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai release-major; fi
     BUMP=major ./scripts/do-release.sh
+
+# Remove local build output and finished scratch runs for this project.
+clean:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai clean; fi
+    rm -rf dist .pytest_cache .ruff_cache htmlcov
+    scripts/clean-build-scratch pdomain-book-contracts
