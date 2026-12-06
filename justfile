@@ -162,3 +162,10 @@ clean:
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai clean; fi
     rm -rf dist .pytest_cache .ruff_cache htmlcov
     scripts/clean-build-scratch pdomain-book-contracts
+
+install-worktree-hook:
+    #!/bin/sh
+    set -eu
+    cmd='m=$(git worktree list --porcelain | sed -n "1s/^worktree //p"); f="$m/scripts/copy-build-scratch-env"; test ! -f "$f" || sh "$f"'
+    git config --local hook.build-scratch-env.command "$cmd"
+    git config --local --replace-all hook.build-scratch-env.event post-checkout

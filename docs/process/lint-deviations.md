@@ -62,6 +62,8 @@ Ruff `noqa` comments:
 - S603 on `subprocess.run` in `tests/test_torch_free_import.py` and
   `tests/test_bounding_box_image_ops.py`. The argv is a fixed interpreter
   invocation, not a shell command.
+- S603 on two `subprocess.run` calls in `tests/test_worktree_hook.py`.
+  Both use resolved executables and arguments supplied by the tests.
 
 Inline `# pyright: ignore` comments:
 
