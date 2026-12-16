@@ -24,6 +24,7 @@ dev = [
     "pre-commit>=4.6,<5",
     "pytest>=8.4,<9",
     "pytest-cov>=7,<8",
+    "pytest-timeout>=2.4,<3",
     "pytest-xdist>=3.8,<4",
     # Keep this floor at the ruff-pre-commit `rev:` in .pre-commit-config.yaml.
     # Below it, `uv run ruff check` and the hook disagree on a clean tree.
@@ -167,6 +168,7 @@ stubPath = "typings"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+timeout = 60
 
 [tool.coverage.run]
 source = ["pdomain_book_contracts"]
