@@ -2,6 +2,10 @@ set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set positional-arguments
 set dotenv-filename := ".env.just"
 
+[private]
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Copy this wrapper and install-hooks with the shell setting to sibling justfiles.
 [private]
 _ai +args:
@@ -71,13 +75,15 @@ format-check:
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai format-check; fi
     uv run ruff format --check .
 
-typecheck:
+typecheck: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai typecheck; fi
     uv run basedpyright
 
-test *args:
+# agent-practice-builds: pytest
+[doc("Run pytest with branch coverage. Pass options or paths.")]
+test *args: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai test "$@"; fi
@@ -102,27 +108,20 @@ agent-practice-sprawl *ARGS:
     exec agent-practice-sprawl check --no-update "$@"
 
 [default]
-ci:
+ci: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai ci; fi
-    just --quiet setup pre-commit-check lint-check typecheck
-    just --quiet test
+    just --quiet setup pre-commit-check lint-check
+    uv run basedpyright
+    scripts/with-build-scratch uv run pytest -n auto --cov
     just --quiet build
     agent-practice-docs check --strict
     just --quiet agent-practice-sprawl --strict
 
-check:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai check; fi
-    just --quiet ci
+check: _wait-cpu ci
 
-ci-slow:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -n "${AI:-}" ]]; then exec just --quiet _ai ci-slow; fi
-    just --quiet ci
+ci-slow: _wait-cpu ci
 
 upgrade-deps:
     #!/usr/bin/env bash
@@ -160,7 +159,7 @@ clean:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n "${AI:-}" ]]; then exec just --quiet _ai clean; fi
-    rm -rf dist .pytest_cache .ruff_cache htmlcov
+    rm -rf dist .pytest_cache .ruff_cache htmlcov .coverage .coverage.* .ci-ai.log
     scripts/clean-build-scratch pdomain-book-contracts
 
 install-worktree-hook:

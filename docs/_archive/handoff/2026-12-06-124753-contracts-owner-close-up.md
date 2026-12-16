@@ -1,19 +1,22 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-06T12:47:53Z"
+kind: archive
+status: retired
 created_at: "2026-12-06T12:47:53Z"
-owner: CT
-branch: master
-scope: contracts-resume-2026-12-05
-worktree: /mnt/work/projects/pdomain/pdomain-book-contracts
-base_commit: dd3ab3306bf407868ed96291790cff7438d7377d
-supersedes: 2026-12-06-025223-contracts-scratch-and-owner-decisions.md
-handoff_reason: user_requested
-host: codex
+owner: "CT"
+branch: "master"
+scope: "contracts-resume-2026-12-05"
+worktree: "/mnt/work/projects/pdomain/pdomain-book-contracts"
+base_commit: "dd3ab3306bf407868ed96291790cff7438d7377d"
+supersedes: "2026-12-06-025223-contracts-scratch-and-owner-decisions.md"
+handoff_reason: "user_requested"
+host: "codex"
+created: "2026-12-06T12:47:53Z"
+last_verified: "2026-12-16"
 ---
 
 # Contracts owner close-up
+
+> **Retired — current operational state is in [Current state](../../context/current-state.md) and pending owner decisions are in [Intent map](../../context/intent-map.md).**
 
 ## Goal
 

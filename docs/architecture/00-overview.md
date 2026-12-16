@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-09-02
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** orienting on the package's purpose, dependency boundary, or
   module layout before adding a contract.
 - **Search terms:** book contracts, geometry, typography, matching, ocr,

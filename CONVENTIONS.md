@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # Conventions — pdomain-book-contracts
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Provenance:** agent-authored at repository creation, following the
   workspace-shared conventions block used across sibling repositories.
 - **Disposition:** Retained as authoritative repository conventions.

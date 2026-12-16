@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-12
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** changing round JSON, the F2 parser, project rules, or layout hints from F2 tokens.
 - **Search terms:** PGDP, F2, P3, rounds, offsets, lexical index, F2Parser.
 

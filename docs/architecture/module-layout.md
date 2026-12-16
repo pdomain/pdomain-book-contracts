@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-12
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** deciding which subpackage owns a new contract, or checking an import edge.
 - **Search terms:** module layout, import direction, subpackages, dependency boundary.
 

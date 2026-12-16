@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # Intent map
 
 ## Agent Index
@@ -6,11 +14,11 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-16
 - **Read when:** checking whether a change is planned, deferred, or rejected
   before starting new work.
 - **Search terms:** intent map, deferred work, needs owner decision,
-  coverage floor, match type.
+  coverage floor, match type, sprawl charters.
 
 The [roadmap](../plans/roadmap.md) is the list. This page names the bets.
 It does not repeat the branch measurements.
@@ -21,8 +29,13 @@ None recorded.
 
 The coverage and geometry branch merged in `175078d`. Its branch-review
 handoff is retired; the [geometry architecture](../architecture/geometry-and-validation.md)
-holds the shipped behavior. Retirement closes those resume instructions,
-not the deferred work or owner decisions below.
+holds the shipped behavior.
+
+The Dec 5–6 scratch-routing and owner-proposal handoffs
+(`contracts-resume-2026-12-05`) are retired to `docs/_archive/handoff/`.
+Scratch routing (commit `c745c29`) and the worktree hook (commit `091a2dc`)
+are on `master`. Retirement closes those resume instructions, not the deferred
+work or owner decisions below.
 
 ## Deferred work
 
@@ -35,6 +48,15 @@ not the deferred work or owner decisions below.
 
 ## Needs owner decision
 
+- Whether to approve the proposed ten module charters (`owns` entries in
+  `agent-practice-sprawl.toml`) and the PGDP page-matching split proposal from
+  the Dec 6 close-up. Sprawl stays in `observe` mode until charters, module
+  splits, hard-limit refactors, and the shared `tests` module budget (713 of
+  616 lines) are decided.
+- Whether and how to integrate `feat/word-style-classifier`. That decision also
+  covers whether to change alignment contracts for split-grapheme ownership
+  across OCR tokens and runner-up coordinate projection. The archived Dec 6
+  handoffs record the six seeded validation failures.
 - Whether `Point` should reject infinity as it now rejects NaN. Infinity is
   still accepted, and `BoundingBox.has_usable_coordinates` exists to catch it.
   A saved `+inf` coordinate also serializes as non-standard JSON.
@@ -60,6 +82,8 @@ so it is not a separable core. The roadmap says why.
 
 ## Legacy-unverified sweep
 
-On 2026-11-06 the docgraph issue list had no `legacy_unverified` findings.
+On 2026-12-16, `agent-practice-docs index-health` reported zero
+`legacy_unverified` findings and zero `field_conflict` findings.
 
+On 2026-11-06 the docgraph issue list had no `legacy_unverified` findings.
 Untouched docs were `stale` because their last verified date was 2026-09-02.

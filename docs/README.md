@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # docs/
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-16
 - **Read when:** navigating repository documentation.
 - **Search terms:** documentation map, docs layout, folder purpose.
 

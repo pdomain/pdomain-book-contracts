@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-12
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** changing the match graph, alignment, legacy projection, or a PGDP matching adapter.
 - **Search terms:** matching, MatchGraph, alignment, MatchType, PGDP bounded match, layout projection.
 
