@@ -2,7 +2,7 @@
 Status: retired
 Owner: CT
 Created: 2026-09-02
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: issue
 ---
 
@@ -13,7 +13,7 @@ Kind: issue
 - **Kind:** issue
 - **Status:** retired
 - **Owner:** CT
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** adding a coverage gate here, or moving tests out of `pdomain-book-tools`.
 - **Search terms:** coverage, test ownership, extraction, 87 percent floor, site-packages.
 

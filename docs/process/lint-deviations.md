@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # Lint-rule Deviations — pdomain-book-contracts
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-16
 - **Provenance:** agent-verified against the current suppression inventory.
 - **Disposition:** Retained as current intent or process guidance.
 
@@ -14,10 +22,11 @@ This file records standing lint-rule suppressions and per-file overrides.
 Each entry names the rule, tool, affected files, and justification. Update
 this file whenever a suppression changes.
 
-## Suppressions matched on 2026-11-06
+## Suppressions matched on 2026-12-16
 
-Standing suppressions live in `pyproject.toml`. This list matches that file
-on 2026-11-06.
+Standing suppressions live in `pyproject.toml`. This list was re-verified
+against `pyproject.toml`, `pdomain_book_contracts/`, and `tests/` on
+2026-12-16 (originally catalogued on 2026-11-06).
 
 Ruff ignores these rules for the whole package: D100, D104, D105, D107,
 D203, D205, D212, E501, PLR2004, TRY003, PLR0911, PLR0912, PLR0913, PLR0915,

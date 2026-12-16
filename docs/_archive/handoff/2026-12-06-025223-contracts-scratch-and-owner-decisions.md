@@ -1,19 +1,23 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-06T02:52:23Z"
+kind: archive
+status: retired
 created_at: "2026-12-06T02:52:23Z"
-owner: CT
-branch: master
-scope: contracts-resume-2026-12-05
-worktree: /mnt/work/projects/pdomain/pdomain-book-contracts
-base_commit: 091a2dc
-supersedes: ""
-handoff_reason: stopping
-host: codex
+owner: "CT"
+branch: "master"
+scope: "contracts-resume-2026-12-05"
+worktree: "/mnt/work/projects/pdomain/pdomain-book-contracts"
+base_commit: "091a2dc"
+handoff_reason: "stopping"
+host: "codex"
+created: "2026-12-06T02:52:23Z"
+last_verified: "2026-12-16"
 ---
 
 # Contracts scratch setup and owner decisions
+
+> **Retired — superseded by `docs/handoff/2026-12-06-124753-contracts-owner-close-up.md`.**
+
+The successor is now the [archived owner close-up handoff](2026-12-06-124753-contracts-owner-close-up.md).
 
 ## Goal
 

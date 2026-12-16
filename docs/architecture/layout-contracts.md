@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-12
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** changing region types, the role map, text hints, or reviewed layout structure.
 - **Search terms:** layout, RegionType, LayoutRegion, text hints, LayoutStructure, page number, figure.
 

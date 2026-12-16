@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-11-06
+Last verified: 2026-12-16
+---
+
 # Issues
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-06
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** looking up open work in this repository.
 - **Search terms:** issues, remaining work, coverage floor.
 

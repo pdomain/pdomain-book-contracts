@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-13
-Last verified: 2026-11-13
+Last verified: 2026-12-16
 Kind: architecture
 ---
 
@@ -14,7 +14,7 @@ Kind: architecture
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-13
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-16
 - **Read when:** consuming geometry contracts or validating saved typography records.
 - **Search terms:** coordinates, NaN, infinity, artifact path, page key, validation.
 

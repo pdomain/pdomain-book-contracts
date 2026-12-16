@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 Kind: plan
 ---
 
@@ -14,7 +14,7 @@ Kind: plan
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-11-12
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** choosing the next change, or deciding whether a behavior belongs in a new repository.
 - **Search terms:** roadmap, coverage floor, MatchType, separate repository, PGDP readers.
 
@@ -123,3 +123,17 @@ The coverage floor is 95 percent, the floor measured on `feat/coverage-floor`.
 - The coverage floor is the 95 percent floor in `pyproject.toml`. Do not add a second floor.
 - Do not create a repository from the candidate list until its trigger is true and the owner accepts it.
 - Do not move the PGDP readers into the api client or the measure repository.
+
+## Complexity budget
+
+| Item | Budget | Planned | Over by | Reason |
+| --- | --- | --- | --- | --- |
+| New modules or packages | 6 | 0 | 0 | |
+| New external services or daemons | 0 | 0 | 0 | |
+| New protocols or wire formats (shared contracts only) | 0 | 0 | 0 | |
+| New abstraction layers or wrappers around a framework | 0 | 0 | 0 | |
+| New lines, estimated | unset | 0 | 0 | Backlog and decision register only; individual work items carry their own implementation plans. |
+
+## Library search
+
+not needed: this roadmap tracks deferred decisions and open backlog items rather than specifying a new library or implementation

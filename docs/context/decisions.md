@@ -1,3 +1,11 @@
+---
+Kind: process
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # Durable decisions
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-06
+- **Last verified:** 2026-12-16
 - **Read when:** investigating why the package boundary or layout is what it
   is.
 - **Search terms:** decisions, dependency boundary, package layout.
@@ -76,3 +84,14 @@
 - **Rationale:** A shipped subset does not complete the roadmap. The retired coverage issue stays in place because conventions still cite its September measurements and rejected consumer-coverage approach. The shared no-floor text in `CONVENTIONS.md` remains explicitly overridden by that file's repository-specific 95 percent rule; this migration does not change shared policy.
 - **Evidence:** `sources/pgdp/__init__.py` still imports F2 eagerly; `matching/match_type.py` retains the two deferred members as comments; `geometry/point.py` rejects NaN but accepts infinity. The final section of `CONVENTIONS.md` and `pyproject.toml` establish the current floor.
 - **Remaining work:** The existing owner decisions in the intent map remain unresolved. No new repository or policy change is authorized by this retention decision.
+
+### 2026-12-16 — Retired: Dec 6 contracts-resume-2026-12-05 handoffs
+
+- Old paths:
+  - `docs/handoff/2026-12-06-025223-contracts-scratch-and-owner-decisions.md`
+  - `docs/handoff/2026-12-06-124753-contracts-owner-close-up.md`
+- Outcome: retired stale session-continuity handoffs per the 2026-12-15 Agent Practice standards update; build scratch routing (`c745c29`) and the worktree hook (`091a2dc`) are already landed on `master`.
+- Superseded by: [Current state](current-state.md) and [Intent map](intent-map.md).
+- Rationale kept: archived copies at [2026-12-06-025223](../_archive/handoff/2026-12-06-025223-contracts-scratch-and-owner-decisions.md) and [2026-12-06-124753](../_archive/handoff/2026-12-06-124753-contracts-owner-close-up.md) preserve the alignment replay seeds, charter-draft notes, and feature-worktree state.
+- Remaining work: owner decisions on Sprawl module charters, PGDP page-matching split, `feat/word-style-classifier` integration, and alignment edge cases are preserved in [Intent map](intent-map.md).
+- Removal commit: recorded in the 2026-12-16 Agent Practice standards update commit on `dispatch/d-20261216-0420-53a4`. No source behavior changed.

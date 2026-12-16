@@ -1,3 +1,11 @@
+---
+Kind: usage
+Status: active
+Owner: CT
+Created: 2026-09-02
+Last verified: 2026-12-16
+---
+
 # pdomain-book-contracts
 
 ## Agent Index
@@ -6,7 +14,7 @@
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Provenance:** agent-authored at repository creation.
 - **Disposition:** Retained as the project entry point.
 
@@ -57,7 +65,8 @@ pip install pdomain-book-contracts
 
 ```bash
 just setup   # install the lock and hooks
-just ci      # setup, hooks, lint-check, typecheck, test, build, agent-practice-docs
+just ci      # setup, hooks, lint-check, typecheck, test, build, docs, sprawl
+just clean   # remove local build output and finished scratch runs
 ```
 
 See [`AGENTS.md`](AGENTS.md) for the full command reference.

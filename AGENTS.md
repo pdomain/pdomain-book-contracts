@@ -3,7 +3,7 @@ Kind: process
 Status: active
 Owner: CT
 Created: 2026-09-02
-Last verified: 2026-11-12
+Last verified: 2026-12-16
 ---
 
 # AGENTS — pdomain-book-contracts
@@ -14,7 +14,7 @@ Last verified: 2026-11-12
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-16
 - **Read when:** starting work in this repository.
 - **Search terms:** agents, book contracts, dependency boundary, coverage.
 
@@ -46,12 +46,14 @@ tool-specific context.
 - Documentation: `docs/`.
 - No imaging or machine-learning dependency may enter this package. See
   `tests/test_torch_free_import.py`.
-- `just test` runs the test suite and enforces the 95 percent coverage floor.
+- `just test` runs pytest through build scratch with branch coverage and enforces the 95 percent coverage floor.
 - `just lint` fixes imports and lint errors.
 - `just typecheck` runs basedpyright in strict mode.
 - `just build` builds the package.
-- `just ci` runs setup, pre-commit checks, read-only lint, typecheck, test, build, and
-  `agent-practice-docs check --strict`.
+- `just clean` removes local build output and finished scratch runs for this project.
+- `just ci` (and `just check`) runs setup, pre-commit checks, read-only lint, typecheck, test, build,
+  `agent-practice-docs check --strict`, and `agent-practice-sprawl --strict`.
+- `_wait-cpu` gates `test`, `typecheck`, `check`, `ci`, and `ci-slow` when `wait-for-cpu` is on `PATH`.
 - Use `uv run` for Python tools and scripts.
 - Route new durable reader-facing documents through `writing-docs:write-readably`.
 - Route edits of existing prose through `writing-docs:edit-for-readability`.
