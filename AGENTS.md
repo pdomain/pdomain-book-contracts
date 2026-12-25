@@ -3,7 +3,7 @@ Kind: process
 Status: active
 Owner: CT
 Created: 2026-09-02
-Last verified: 2026-12-16
+Last verified: 2026-12-25
 ---
 
 # AGENTS — pdomain-book-contracts
@@ -14,7 +14,7 @@ Last verified: 2026-12-16
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-12-16
+- **Last verified:** 2026-12-25
 - **Read when:** starting work in this repository.
 - **Search terms:** agents, book contracts, dependency boundary, coverage.
 
@@ -52,7 +52,9 @@ tool-specific context.
 - `just build` builds the package.
 - `just clean` removes local build output and finished scratch runs for this project.
 - `just ci` (and `just check`) runs setup, pre-commit checks, read-only lint, typecheck, test, build,
-  `agent-practice-docs check --strict`, and `agent-practice-sprawl --strict`.
+  `agent-practice-docs check --strict`, and `just agent-practice-sprawl --strict`.
+- `just verify-features` runs the Layer 3 runtime feature proofs in `docs/features/*.md` (see `.agents/skills/verify-app/SKILL.md`).
+- Project verification hooks live in `agent-verify.toml`, `agent_verify/check.py`, `.claude/settings.json`, and `.codex/hooks.json`.
 - `_wait-cpu` gates `test`, `typecheck`, `check`, `ci`, and `ci-slow` when `wait-for-cpu` is on `PATH`.
 - Use `uv run` for Python tools and scripts.
 - Route new durable reader-facing documents through `writing-docs:write-readably`.

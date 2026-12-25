@@ -3,7 +3,7 @@ Kind: usage
 Status: active
 Owner: CT
 Created: 2026-09-02
-Last verified: 2026-12-16
+Last verified: 2026-12-25
 ---
 
 # pdomain-book-contracts
@@ -14,7 +14,7 @@ Last verified: 2026-12-16
 - **Status:** active
 - **Owner:** CT
 - **Created:** 2026-09-02
-- **Last verified:** 2026-12-16
+- **Last verified:** 2026-12-25
 - **Provenance:** agent-authored at repository creation.
 - **Disposition:** Retained as the project entry point.
 
@@ -23,7 +23,7 @@ Last verified: 2026-12-16
 and matching algorithms, OCR result types, layout contracts, and the PGDP
 round readers.
 
-See [the documentation map](docs/README.md) and [`AGENTS.md`](AGENTS.md) for
+See [the documentation map](docs/README.md), [the feature map](docs/features/README.md), and [`AGENTS.md`](AGENTS.md) for
 contributor and agent guidance.
 
 ## Why one value type cost the imaging stack

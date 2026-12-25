@@ -107,6 +107,11 @@ agent-practice-sprawl *ARGS:
     set -euo pipefail
     exec agent-practice-sprawl check --no-update "$@"
 
+verify-features *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec uv run python scripts/verify_features.py "$@"
+
 [default]
 ci: _wait-cpu
     #!/usr/bin/env bash

@@ -118,6 +118,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["ANN", "D", "PLR2004", "S101", "S108"]
+"tests/test_agent_verify_hook.py" = ["S603"]
 # Legacy per-file exemptions carried over verbatim from pdomain-book-tools'
 # own per-file-ignores for these two files (pre-dating its 2026-05-17
 # strict-linting rollout), so the Task 4 Step 1 move commit can rewrite
@@ -164,6 +165,9 @@ reportAny = "error"
 reportExplicitAny = "error"
 reportUnusedCallResult = "none"
 stubPath = "typings"
+executionEnvironments = [
+    { root = "tests", extraPaths = ["."], reportPrivateUsage = "none" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
