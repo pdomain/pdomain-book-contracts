@@ -7,6 +7,7 @@ from typing import TypeVar
 import pytest
 from pydantic import ValidationError
 
+from pdomain_book_contracts import typography
 from pdomain_book_contracts.typography.exchange import (
     ArtifactReference,
     CoordinateTransform,
@@ -1247,6 +1248,13 @@ def test_review_contract_version_is_0_26_0() -> None:
     assert REVIEW_CONTRACT_VERSION == "0.26.0"
 
 
+def test_readable_versions_are_exported_beside_the_current_one() -> None:
+    assert {
+        "0.25.0",
+        typography.REVIEW_CONTRACT_VERSION,
+    } == typography.READABLE_REVIEW_CONTRACT_VERSIONS
+
+
 def test_revert_carries_no_replacement_and_inherits_its_base() -> None:
     undone = revert()
     assert undone.decision is CorrectionDecision.REVERT
@@ -1286,38 +1294,75 @@ def test_correction_without_undo_of_keeps_its_serialized_bytes() -> None:
     assert b'"undo_of":"c1"' in revert().to_json_bytes()
 
 
-def test_a_later_correction_may_copy_the_previous_one_with_undo_of() -> None:
-    base = labeling()
-    second = correction(
-        correction_id="c2",
-        revision=2,
-        supersedes_id="c1",
-        base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
-        base_revision=1,
-        result=SECOND_RESULT,
+def relabeled(
+    source: TypographyCorrection, state: LabelState, **updates: object
+) -> TypographyCorrection:
+    """Return ``source`` with its replacement's italic label set to ``state``."""
+    assert source.replacement is not None
+    labels = word(
+        page=source.replacement.page_content_sha256,
+        image=source.replacement.image_artifact_sha256,
+        revision=source.replacement.word_revision,
+        state=state,
     )
-    third = replace(
-        correction(
-            correction_id="c3",
-            revision=3,
-            supersedes_id="c2",
-            base=SECOND_RESULT,
-            base_revision=2,
-            result=(h(23), h(24), h(25)),
-        ),
-        undo_of="c2",
+    return replace(source, replacement=labels.model_dump(mode="json"), **updates)
+
+
+def chained(
+    revision: int, result: tuple[str, str, str], base: tuple[str, str, str]
+) -> TypographyCorrection:
+    """An approved edit at ``revision`` of one word's chain."""
+    return correction(
+        correction_id=f"c{revision}",
+        revision=revision,
+        supersedes_id=f"c{revision - 1}",
+        base=base,
+        base_revision=revision - 1,
+        result=result,
+    )
+
+
+def test_undo_restores_the_earlier_labels_and_redo_the_later_ones() -> None:
+    base = labeling()
+    third_result, fourth_result = (h(23), h(24), h(25)), (h(26), h(27), h(28))
+    first = relabeled(correction(), LabelState.POSITIVE)
+    second = relabeled(
+        chained(2, SECOND_RESULT, (NEW_PAGE, NEW_IMAGE, NEW_HEAD)), LabelState.NEGATIVE
+    )
+    undo = relabeled(
+        chained(3, third_result, SECOND_RESULT), LabelState.POSITIVE, undo_of="c2"
+    )
+    redo = relabeled(
+        chained(4, fourth_result, third_result), LabelState.NEGATIVE, undo_of="c3"
     )
     bundle = returns(
         base,
-        correction(),
+        first,
         second,
-        third,
+        undo,
+        redo,
         replacement_artifacts=replacement_artifacts(
-            NEW_PAGE, NEW_IMAGE, NEW_HEAD, *SECOND_RESULT, h(23), h(24), h(25)
+            NEW_PAGE,
+            NEW_IMAGE,
+            NEW_HEAD,
+            *SECOND_RESULT,
+            *third_result,
+            *fourth_result,
         ),
     )
     bundle.validate_against(base)
-    assert CorrectionBundle.from_json_bytes(bundle.to_json_bytes()) == bundle
+    restored = CorrectionBundle.from_json_bytes(bundle.to_json_bytes())
+    states = [
+        item.replacement.label_states["italic"]
+        for item in restored.corrections
+        if item.replacement is not None
+    ]
+    assert states == [
+        LabelState.POSITIVE,
+        LabelState.NEGATIVE,
+        LabelState.POSITIVE,
+        LabelState.NEGATIVE,
+    ]
 
 
 def test_a_revert_headed_bundle_loads_and_leaves_the_word_without_labels() -> None:
@@ -1416,3 +1461,103 @@ def test_0_25_0_correction_bundles_cannot_carry_undo(
 ) -> None:
     with pytest.raises(ValidationError, match=r"0\.25\.0 .* cannot carry"):
         returns(labeling(), correction(), second, schema_version="0.25.0")
+
+
+CHANGED_TEXT = "ward"
+
+
+def retexted(source: TypographyCorrection) -> TypographyCorrection:
+    """Return ``source`` with a replacement that changes the word's text."""
+    assert source.replacement is not None
+    changed = replace(
+        source.replacement, text=CHANGED_TEXT, text_sha256=sha(CHANGED_TEXT)
+    )
+    return replace(
+        source,
+        replacement=changed.model_dump(mode="json"),
+        replacement_text_sha256=sha(CHANGED_TEXT),
+    )
+
+
+def second_edit() -> TypographyCorrection:
+    return chained(2, SECOND_RESULT, (NEW_PAGE, NEW_IMAGE, NEW_HEAD))
+
+
+def late_revert(
+    *, undo_of: str, text: str = WORD_TEXT, revision: int = 3
+) -> TypographyCorrection:
+    """A revert that follows ``second_edit()``."""
+    return replace(
+        revert(),
+        correction_id=f"c{revision}",
+        revision=revision,
+        supersedes_id=f"c{revision - 1}",
+        base_page_sha256=SECOND_RESULT[0],
+        base_image_sha256=SECOND_RESULT[1],
+        page_head_sha256=SECOND_RESULT[2],
+        base_text_sha256=sha(text),
+        base_word_revision=2,
+        undo_of=undo_of,
+    )
+
+
+def two_edits_then(
+    first: TypographyCorrection,
+    second: TypographyCorrection,
+    third: TypographyCorrection,
+) -> CorrectionBundle:
+    return returns(
+        labeling(),
+        first,
+        second,
+        third,
+        replacement_artifacts=replacement_artifacts(
+            NEW_PAGE, NEW_IMAGE, NEW_HEAD, *SECOND_RESULT
+        ),
+    )
+
+
+def test_revert_cannot_undo_a_text_change_it_would_keep() -> None:
+    changed = replace(revert(), base_text_sha256=sha(CHANGED_TEXT))
+    with pytest.raises(ValidationError, match="revert would keep changed text"):
+        returns(labeling(), retexted(correction()), changed)
+
+
+def test_revert_cannot_keep_text_changed_by_a_revision_in_between() -> None:
+    second = retexted(second_edit())
+    with pytest.raises(ValidationError, match="revert would keep changed text"):
+        two_edits_then(
+            correction(), second, late_revert(undo_of="c1", text=CHANGED_TEXT)
+        )
+
+
+def test_revert_is_allowed_when_the_text_never_changed() -> None:
+    bundle = two_edits_then(correction(), second_edit(), late_revert(undo_of="c1"))
+    assert bundle.corrections[-1].effective_text_sha256 == sha(WORD_TEXT)
+
+
+def test_revert_cannot_silently_drop_a_completed_earlier_review() -> None:
+    with pytest.raises(ValidationError, match="revert may only undo"):
+        two_edits_then(correction(), second_edit(), late_revert(undo_of="c2"))
+
+
+def test_revert_may_undo_the_redo_that_followed_a_revert() -> None:
+    redo = correction(
+        correction_id="c3",
+        revision=3,
+        supersedes_id="c2",
+        base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
+        base_revision=1,
+        result=SECOND_RESULT,
+    )
+    bundle = returns(
+        labeling(),
+        correction(),
+        revert(),
+        redo,
+        late_revert(undo_of="c3", revision=4),
+        replacement_artifacts=replacement_artifacts(
+            NEW_PAGE, NEW_IMAGE, NEW_HEAD, *SECOND_RESULT
+        ),
+    )
+    assert bundle.corrections[-1].undo_of == "c3"

@@ -67,6 +67,7 @@ from pdomain_book_contracts.typography.records import (
     TypographyPageRecord,
 )
 from pdomain_book_contracts.typography.review import (
+    READABLE_REVIEW_CONTRACT_VERSIONS,
     REVIEW_CONTRACT_VERSION,
     WORD_ID_NAMESPACE,
     CorrectionDecision,
@@ -93,6 +94,7 @@ from pdomain_book_contracts.typography.spans import (
 
 __all__ = [
     "GRAPHEME_SEGMENTATION_VERSION",
+    "READABLE_REVIEW_CONTRACT_VERSIONS",
     "REVIEW_CONTRACT_VERSION",
     "TYPOGRAPHY_PAGE_RECORD_EXTERNAL_F2_SCHEMA_VERSION",
     "TYPOGRAPHY_PAGE_RECORD_LEGACY_SCHEMA_VERSION",

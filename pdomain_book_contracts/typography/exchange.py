@@ -759,6 +759,30 @@ class LabelingBundle(CanonicalModel):
         return type(self).model_validate(data)
 
 
+def _validate_undo(revisions: list[TypographyCorrection]) -> None:
+    """Check every ``undo_of`` in one word's contiguous revision chain."""
+    earlier: dict[str, TypographyCorrection] = {}
+    for item in revisions:
+        if item.undo_of is not None:
+            target = earlier.get(item.undo_of)
+            if target is None:
+                msg = "undo_of must name an earlier correction of the same word"
+                raise ValueError(msg)
+            if item.decision is CorrectionDecision.REVERT:
+                # A revert has no replacement, so it keeps the text it finds.
+                if item.effective_text_sha256 != target.base_text_sha256:
+                    msg = "revert would keep changed text; write a correction instead"
+                    raise ValueError(msg)
+                if (
+                    target.revision > 1
+                    and revisions[target.revision - 2].decision
+                    is not CorrectionDecision.REVERT
+                ):
+                    msg = "revert may only undo revision 1 or a redo after a revert"
+                    raise ValueError(msg)
+        earlier[item.correction_id] = item
+
+
 class CorrectionBundle(CanonicalModel):
     """Content-addressed reviewed corrections and optional returned geometry."""
 
@@ -843,12 +867,7 @@ class CorrectionBundle(CanonicalModel):
             ):
                 msg = "successor word bases must equal predecessor word replacements"
                 raise ValueError(msg)
-            earlier_ids: set[str] = set()
-            for item in revisions:
-                if item.undo_of is not None and item.undo_of not in earlier_ids:
-                    msg = "undo_of must name an earlier correction of the same word"
-                    raise ValueError(msg)
-                earlier_ids.add(item.correction_id)
+            _validate_undo(revisions)
             latest_by_word[word_id] = revisions[-1]
         artifact_hashes = {artifact.sha256 for artifact in self.replacement_artifacts}
         model_runs = _model_runs_by_id(
