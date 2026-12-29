@@ -30,6 +30,7 @@ from pdomain_book_contracts.typography.review import (
     TypographyTaxonomy,
     TypographyTaxonomyLabel,
     WordTypography,
+    canonical_json_bytes,
     make_word_id,
 )
 from pdomain_book_contracts.typography.spans import (
@@ -1181,3 +1182,237 @@ def test_returned_page_geometry_must_name_the_labeling_bundle_page() -> None:
 def test_artifact_reference_rejects_dot_segments(path: str) -> None:
     with pytest.raises(ValidationError, match="safe relative POSIX path"):
         ArtifactReference(artifact_id="x", relative_path=path, sha256=h(1))
+
+
+SECOND_RESULT = (h(20), h(21), h(22))
+
+
+def revert(
+    *,
+    correction_id: str = "c2",
+    undo_of: str | None = "c1",
+    revision: int = 2,
+    supersedes_id: str | None = "c1",
+) -> TypographyCorrection:
+    """Undo of ``correction()``: no replacement, bases at its result."""
+    plain = correction(
+        correction_id=correction_id,
+        decision=CorrectionDecision.DEFER,
+        revision=revision,
+        supersedes_id=supersedes_id,
+        base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
+        base_revision=1,
+    )
+    return replace(plain, decision="revert", undo_of=undo_of)
+
+
+def expected_first_correction_payload() -> dict[str, object]:
+    """The 0.25.0 wire form of ``correction()``, spelled out field by field."""
+    replacement = word(page=NEW_PAGE, image=NEW_IMAGE, revision=1)
+    return {
+        "correction_id": "c1",
+        "word_id": WORD_ID,
+        "revision": 1,
+        "supersedes_id": None,
+        "base_page_sha256": PAGE,
+        "base_image_sha256": IMAGE,
+        "base_text_sha256": sha(WORD_TEXT),
+        "base_word_revision": 0,
+        "replacement_text_sha256": sha(WORD_TEXT),
+        "replacement_page_sha256": NEW_PAGE,
+        "replacement_image_sha256": NEW_IMAGE,
+        "replacement_page_head_sha256": NEW_HEAD,
+        "replacement_word_revision": 1,
+        "taxonomy_version": TAXONOMY.version,
+        "taxonomy_hash": TAXONOMY.taxonomy_hash,
+        "grapheme_map_version": GRAPHEME_SEGMENTATION_VERSION,
+        "page_head_sha256": HEAD,
+        "labeler_id": "lab",
+        "decision": "approved_edit",
+        "replacement": replacement.model_dump(mode="json"),
+        "metadata": None,
+    }
+
+
+def old_payload(bundle: CanonicalModel) -> dict[str, object]:
+    """Rewrite a bundle as a 0.25.0 writer stored it, with its own content ID."""
+    payload: dict[str, object] = bundle.model_dump(mode="json")
+    payload["schema_version"] = "0.25.0"
+    del payload["bundle_id"]
+    payload["bundle_id"] = hashlib.sha256(canonical_json_bytes(payload)).hexdigest()
+    return payload
+
+
+def test_review_contract_version_is_0_26_0() -> None:
+    assert REVIEW_CONTRACT_VERSION == "0.26.0"
+
+
+def test_revert_carries_no_replacement_and_inherits_its_base() -> None:
+    undone = revert()
+    assert undone.decision is CorrectionDecision.REVERT
+    assert undone.undo_of == "c1"
+    assert undone.replacement is None
+    assert undone.effective_page_sha256 == NEW_PAGE
+    assert undone.effective_page_head_sha256 == NEW_HEAD
+    assert undone.effective_word_revision == 1
+    assert TypographyCorrection.from_json_bytes(undone.to_json_bytes()) == undone
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"undo_of": None}, "revert requires undo_of"),
+        ({"undo_of": " "}, "must not be empty"),
+        ({"revision": 1, "supersedes_id": None}, "revert requires revision 2"),
+        (
+            {"replacement": word(page=NEW_PAGE, image=NEW_IMAGE, revision=2)},
+            "must not carry replacement",
+        ),
+        ({"replacement_page_sha256": NEW_PAGE}, "must not carry replacement"),
+    ],
+)
+def test_revert_rules(updates: dict[str, object], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        replace(revert(), **updates)
+
+
+def test_correction_without_undo_of_keeps_its_serialized_bytes() -> None:
+    first = correction()
+    assert first.undo_of is None
+    assert first.to_json_bytes() == canonical_json_bytes(
+        expected_first_correction_payload()
+    )
+    assert "undo_of" not in first.model_dump(mode="json")
+    assert b'"undo_of":"c1"' in revert().to_json_bytes()
+
+
+def test_a_later_correction_may_copy_the_previous_one_with_undo_of() -> None:
+    base = labeling()
+    second = correction(
+        correction_id="c2",
+        revision=2,
+        supersedes_id="c1",
+        base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
+        base_revision=1,
+        result=SECOND_RESULT,
+    )
+    third = replace(
+        correction(
+            correction_id="c3",
+            revision=3,
+            supersedes_id="c2",
+            base=SECOND_RESULT,
+            base_revision=2,
+            result=(h(23), h(24), h(25)),
+        ),
+        undo_of="c2",
+    )
+    bundle = returns(
+        base,
+        correction(),
+        second,
+        third,
+        replacement_artifacts=replacement_artifacts(
+            NEW_PAGE, NEW_IMAGE, NEW_HEAD, *SECOND_RESULT, h(23), h(24), h(25)
+        ),
+    )
+    bundle.validate_against(base)
+    assert CorrectionBundle.from_json_bytes(bundle.to_json_bytes()) == bundle
+
+
+def test_a_revert_headed_bundle_loads_and_leaves_the_word_without_labels() -> None:
+    # The history must stay constructible; importers refuse the bare head.
+    base = labeling()
+    bundle = returns(base, correction(), revert())
+    bundle.validate_against(base)
+    assert bundle.corrections[-1].replacement is None
+
+
+def test_a_correction_may_follow_a_revert() -> None:
+    base = labeling()
+    redo = replace(
+        correction(
+            correction_id="c3",
+            revision=3,
+            supersedes_id="c2",
+            base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
+            base_revision=1,
+            result=SECOND_RESULT,
+        ),
+        undo_of="c2",
+    )
+    bundle = returns(
+        base,
+        correction(),
+        revert(),
+        redo,
+        replacement_artifacts=replacement_artifacts(
+            NEW_PAGE, NEW_IMAGE, NEW_HEAD, *SECOND_RESULT
+        ),
+    )
+    bundle.validate_against(base)
+    assert bundle.corrections[-1].undo_of == "c2"
+
+
+@pytest.mark.parametrize("target", ["missing", "c2"])
+def test_undo_of_must_name_an_earlier_correction_of_the_word(target: str) -> None:
+    with pytest.raises(ValidationError, match="undo_of must name an earlier"):
+        returns(labeling(), correction(), revert(undo_of=target))
+
+
+def test_undo_of_cannot_name_another_words_correction() -> None:
+    other = replace(
+        correction(correction_id="other", decision=CorrectionDecision.DEFER),
+        word_id=make_word_id(
+            project_id="p", page_id="pg", reading_order=1, text=WORD_TEXT
+        ),
+    )
+    with pytest.raises(ValidationError, match="undo_of must name an earlier"):
+        returns(
+            labeling(),
+            other,
+            correction(),
+            revert(undo_of="other"),
+        )
+
+
+def test_0_25_0_bundles_read_back_with_their_exact_bundle_id() -> None:
+    old_labeling = old_payload(labeling())
+    restored_labeling = LabelingBundle.model_validate(old_labeling)
+    assert restored_labeling.model_dump(mode="json") == old_labeling
+    old_return = old_payload(returns(restored_labeling, correction()))
+    restored = CorrectionBundle.model_validate_json(json.dumps(old_return))
+    assert restored.model_dump(mode="json") == old_return
+    restored.validate_against(restored_labeling)
+
+
+def test_new_returns_may_answer_a_0_25_0_labeling_bundle() -> None:
+    old = LabelingBundle.model_validate(old_payload(labeling()))
+    bundle = returns(old, correction(), revert())
+    bundle.validate_against(old)
+    assert bundle.schema_version == REVIEW_CONTRACT_VERSION
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        revert(),
+        replace(
+            correction(
+                correction_id="c2",
+                revision=2,
+                supersedes_id="c1",
+                base=(NEW_PAGE, NEW_IMAGE, NEW_HEAD),
+                base_revision=1,
+                result=SECOND_RESULT,
+            ),
+            undo_of="c1",
+        ),
+    ],
+    ids=["revert", "undo_of"],
+)
+def test_0_25_0_correction_bundles_cannot_carry_undo(
+    second: TypographyCorrection,
+) -> None:
+    with pytest.raises(ValidationError, match=r"0\.25\.0 .* cannot carry"):
+        returns(labeling(), correction(), second, schema_version="0.25.0")

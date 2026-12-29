@@ -12,7 +12,8 @@ from typing import Annotated, Self
 from pydantic import Field, field_validator, model_validator
 
 from pdomain_book_contracts.typography.review import (
-    REVIEW_CONTRACT_VERSION,
+    PRE_UNDO_REVIEW_CONTRACT_VERSION,
+    READABLE_REVIEW_CONTRACT_VERSIONS,
     CorrectionDecision,
     LabelState,
     TypographyCorrection,
@@ -640,8 +641,8 @@ class LabelingBundle(CanonicalModel):
     @field_validator("schema_version")
     @classmethod
     def _validate_schema_version(cls, value: str) -> str:
-        if value != REVIEW_CONTRACT_VERSION:
-            msg = "schema_version must equal the review contract version"
+        if value not in READABLE_REVIEW_CONTRACT_VERSIONS:
+            msg = "schema_version must be a readable review contract version"
             raise ValueError(msg)
         return value
 
@@ -783,8 +784,8 @@ class CorrectionBundle(CanonicalModel):
     @field_validator("schema_version")
     @classmethod
     def _validate_schema_version(cls, value: str) -> str:
-        if value != REVIEW_CONTRACT_VERSION:
-            msg = "schema_version must equal the review contract version"
+        if value not in READABLE_REVIEW_CONTRACT_VERSIONS:
+            msg = "schema_version must be a readable review contract version"
             raise ValueError(msg)
         return value
 
@@ -804,6 +805,11 @@ class CorrectionBundle(CanonicalModel):
         }
         if len(replacement_ids) != len(self.replacement_artifacts):
             msg = "replacement artifact IDs must be unique"
+            raise ValueError(msg)
+        if self.schema_version == PRE_UNDO_REVIEW_CONTRACT_VERSION and any(
+            correction.undo_of is not None for correction in self.corrections
+        ):
+            msg = "a 0.25.0 correction bundle cannot carry revert or undo_of"
             raise ValueError(msg)
         corrections_by_word: dict[str, list[TypographyCorrection]] = {}
         for correction in self.corrections:
@@ -837,6 +843,12 @@ class CorrectionBundle(CanonicalModel):
             ):
                 msg = "successor word bases must equal predecessor word replacements"
                 raise ValueError(msg)
+            earlier_ids: set[str] = set()
+            for item in revisions:
+                if item.undo_of is not None and item.undo_of not in earlier_ids:
+                    msg = "undo_of must name an earlier correction of the same word"
+                    raise ValueError(msg)
+                earlier_ids.add(item.correction_id)
             latest_by_word[word_id] = revisions[-1]
         artifact_hashes = {artifact.sha256 for artifact in self.replacement_artifacts}
         model_runs = _model_runs_by_id(

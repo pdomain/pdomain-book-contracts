@@ -26,8 +26,16 @@ from pdomain_book_contracts.typography.spans import (
     split_graphemes,
 )
 
-REVIEW_CONTRACT_VERSION = "0.25.0"
+REVIEW_CONTRACT_VERSION = "0.26.0"
 """Version of this portable review/exchange contract."""
+
+PRE_UNDO_REVIEW_CONTRACT_VERSION = "0.25.0"
+"""Previous version, still read. It has no ``revert`` and no ``undo_of``."""
+
+READABLE_REVIEW_CONTRACT_VERSIONS = frozenset(
+    {PRE_UNDO_REVIEW_CONTRACT_VERSION, REVIEW_CONTRACT_VERSION}
+)
+"""Bundle ``schema_version`` values this library accepts."""
 
 WORD_ID_NAMESPACE = uuid.UUID("6f2d7ad0-6e7f-5a2d-b29b-4d6e6bb7cd90")
 """Fixed UUIDv5 namespace for canonical typography word identifiers."""
@@ -71,6 +79,7 @@ class CorrectionDecision(StrEnum):
     UNUSABLE_IMAGE = "unusable_image"
     DEFER = "defer"
     ACCEPT = "accept"
+    REVERT = "revert"
 
 
 def canonical_json_bytes(value: object) -> bytes:
@@ -466,6 +475,10 @@ def make_merged_word_id(word_ids: Sequence[str]) -> str:
     )
 
 
+def _is_none(value: object) -> bool:
+    return value is None
+
+
 class TypographyCorrection(CanonicalModel):
     """One immutable revision of a stable word's typography review."""
 
@@ -490,11 +503,13 @@ class TypographyCorrection(CanonicalModel):
     decision: CorrectionDecision
     replacement: WordTypography | None
     metadata: TypographyReviewMetadata | None = None
+    undo_of: str | None = Field(default=None, exclude_if=_is_none)
+    """ID of the earlier correction this one undoes; omitted from output when unset."""
 
-    @field_validator("correction_id", "taxonomy_version", "labeler_id")
+    @field_validator("correction_id", "taxonomy_version", "labeler_id", "undo_of")
     @classmethod
-    def _require_id(cls, value: str) -> str:
-        if not value.strip():
+    def _require_id(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
             msg = "correction identifiers must not be empty"
             raise ValueError(msg)
         return value
@@ -537,6 +552,13 @@ class TypographyCorrection(CanonicalModel):
         if self.revision > 1 and not self.supersedes_id:
             msg = "revision greater than 1 requires supersedes_id"
             raise ValueError(msg)
+        if self.decision is CorrectionDecision.REVERT:
+            if self.undo_of is None:
+                msg = "revert requires undo_of"
+                raise ValueError(msg)
+            if self.revision == 1:
+                msg = "revert requires revision 2 or later"
+                raise ValueError(msg)
         if (
             self.decision
             in {
@@ -555,6 +577,7 @@ class TypographyCorrection(CanonicalModel):
                 CorrectionDecision.REJECT_ALIGNMENT,
                 CorrectionDecision.UNUSABLE_IMAGE,
                 CorrectionDecision.DEFER,
+                CorrectionDecision.REVERT,
             }
             and self.replacement is not None
         ):
