@@ -173,3 +173,14 @@ install-worktree-hook:
     cmd='m=$(git worktree list --porcelain | sed -n "1s/^worktree //p"); f="$m/scripts/copy-build-scratch-env"; test ! -f "$f" || sh "$f"'
     git config --local hook.build-scratch-env.command "$cmd"
     git config --local --replace-all hook.build-scratch-env.event post-checkout
+
+# Audit tests for structural smells and speed hazards.
+test-audit *args:
+    #!/bin/sh
+    set -eu
+    command -v audit-tests >/dev/null 2>&1 || {
+        printf '%s\n' 'audit-tests not found on PATH; install agent-practice-builds' >&2
+        exit 1
+    }
+    if [ "$#" -eq 0 ]; then set -- tests; fi
+    exec audit-tests "$@"
