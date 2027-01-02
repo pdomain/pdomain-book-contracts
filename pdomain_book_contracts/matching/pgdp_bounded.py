@@ -459,6 +459,7 @@ def _exact_relation(source: MatchToken, target: MatchToken) -> MatchRelation:
     if source_graphemes != target_graphemes:
         msg = "exact anchor tokens must have identical graphemes"
         raise ValueError(msg)
+    comparison = build_comparison_view(source.text, casefold_all=True)
     return MatchRelation(
         kind=MatchRelationKind.ONE_TO_ONE,
         source_token_ids=(source.token_id,),
@@ -471,8 +472,8 @@ def _exact_relation(source: MatchToken, target: MatchToken) -> MatchRelation:
             )
             for index in range(len(source_graphemes))
         ),
-        source_comparison=build_comparison_view(source.text, casefold_all=True),
-        target_comparison=build_comparison_view(target.text, casefold_all=True),
+        source_comparison=comparison,
+        target_comparison=comparison,
     )
 
 

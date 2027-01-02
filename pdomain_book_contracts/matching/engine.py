@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from json.encoder import encode_basestring
 from typing import TYPE_CHECKING
 
 from pdomain_book_contracts.matching.models import (
@@ -22,7 +23,6 @@ from pdomain_book_contracts.matching.models import (
     MatchSearchPathEvidence,
     MatchTieBreakRule,
     MatchToken,
-    canonical_relation_path_bytes,
     continuation_reference_matches_document_side,
 )
 from pdomain_book_contracts.matching.pgdp_continuations import (
@@ -40,20 +40,64 @@ if TYPE_CHECKING:
     from pdomain_book_contracts.matching.models import ArtifactRange
 
 
+_ArtifactRangeKey = tuple[bytes, str, str, str, str, str]
+_ContinuationRefKey = tuple[
+    bytes,
+    bytes,
+    bytes,
+    bytes,
+    str,
+    tuple[_ArtifactRangeKey, ...],
+    bytes,
+    bytes,
+    tuple[bytes, ...],
+    tuple[bytes, ...],
+    tuple[_ArtifactRangeKey, ...],
+    bytes,
+    bytes,
+]
+_MatchOpKey = tuple[str, str, str]
+_RelationTieBreakKey = tuple[
+    tuple[_ContinuationRefKey, ...],
+    str,
+    tuple[_MatchOpKey, ...],
+    str,
+]
+_ARTIFACT_RANGE_END: _ArtifactRangeKey = (b"]", "", "", "", "", "")
+_CONTINUATION_REF_END: _ContinuationRefKey = (
+    b"]",
+    b"",
+    b"",
+    b"",
+    "",
+    (),
+    b"",
+    b"",
+    (),
+    (),
+    (),
+    b"",
+    b"",
+)
+_MATCH_OP_END: _MatchOpKey = ("~", "", "")
+
+
 @dataclass(frozen=True)
 class _Path:
     """One complete-or-partial monotonic path retained by the dynamic program."""
 
     total_cost: float
     relations: tuple[MatchRelation, ...]
+    relation_ids: tuple[str, ...] = ()
 
 
 @dataclass
 class _GraphemeSearchUsage:
-    """Mutable local-DP accounting scoped to one document-match invocation."""
+    """Mutable local-DP accounting and per-call caches scoped to one match."""
 
     largest_state_need: int = 0
     required_work_count: int = 0
+    comparison_views: dict[str, ComparisonView] = field(default_factory=dict)
 
 
 class _GraphemeStateLimitExceededError(Exception):
@@ -91,6 +135,7 @@ def match_documents(
     A resource cap returns a complete but quarantined fallback, rather than a
     partially searched result or an accepted greedy path.
     """
+    _validate_tie_break_rule(policy)
     continuation_inputs, continuation_reasons, continuation_warnings = (
         _continuation_inputs(pgdp_continuations)
     )
@@ -110,7 +155,8 @@ def match_documents(
     )
     source_tokens = _ordered_tokens(source_document)
     target_tokens = _ordered_tokens(target_document)
-    cells: dict[tuple[int, int], list[_Path]] = {(0, 0): [_Path(0.0, ())]}
+    cells: dict[tuple[int, int], list[_Path]] = {(0, 0): [_Path(0.0, (), ())]}
+    relation_key_cache: dict[str, _RelationTieBreakKey] = {}
     state_count = 1
     state_iteration_count = 0
     transition_count = 0
@@ -154,11 +200,8 @@ def match_documents(
                         state_count += 1
                     _retain_path(
                         cells[next_state],
-                        _Path(
-                            total_cost=path.total_cost + cost,
-                            relations=(*path.relations, relation),
-                        ),
-                        policy=policy,
+                        _extend_path(path, relation, cost),
+                        relation_key_cache=relation_key_cache,
                     )
                 if state_exhausted or transition_exhausted or grapheme_state_exhausted:
                     break
@@ -178,6 +221,7 @@ def match_documents(
         grapheme_state_count=grapheme_usage.largest_state_need,
         grapheme_work_count=grapheme_usage.required_work_count,
         policy=policy,
+        relation_key_cache=relation_key_cache,
     )
     if state_exhausted or transition_exhausted or grapheme_state_exhausted:
         reasons = _exhaustion_reasons(
@@ -333,16 +377,25 @@ def _paired_relation(
     """Create one bounded paired relation and its deterministic local cost."""
     source_text = "".join(token.text for token in source_tokens)
     target_text = "".join(token.text for token in target_tokens)
-    source_view = _comparison_view(source_text, policy=policy)
-    target_view = _comparison_view(target_text, policy=policy)
+    comparison_view_cache = grapheme_usage.comparison_views
+    source_view = _comparison_view(
+        source_text, policy=policy, cache=comparison_view_cache
+    )
+    target_view = _comparison_view(
+        target_text, policy=policy, cache=comparison_view_cache
+    )
     source_scoring_text, source_continuation = _logical_text_for_tokens(
         source_tokens, source_text, continuation_inputs=continuation_inputs
     )
     target_scoring_text, target_continuation = _logical_text_for_tokens(
         target_tokens, target_text, continuation_inputs=continuation_inputs
     )
-    source_scoring_view = _comparison_view(source_scoring_text, policy=policy)
-    target_scoring_view = _comparison_view(target_scoring_text, policy=policy)
+    source_scoring_view = _comparison_view(
+        source_scoring_text, policy=policy, cache=comparison_view_cache
+    )
+    target_scoring_view = _comparison_view(
+        target_scoring_text, policy=policy, cache=comparison_view_cache
+    )
     relation_kind = _paired_kind(source_tokens, target_tokens)
     operations, _physical_cost = _grapheme_alignment_operations(
         source_view,
@@ -428,16 +481,40 @@ def _target_only_relation(token: MatchToken) -> MatchRelation:
     )
 
 
-def _retain_path(paths: list[_Path], candidate: _Path, *, policy: MatchPolicy) -> None:
+def _extend_path(path: _Path, relation: MatchRelation, cost: float) -> _Path:
+    """Append one transition relation to a retained DP path."""
+    return _Path(
+        total_cost=path.total_cost + cost,
+        relations=(*path.relations, relation),
+        relation_ids=(*path.relation_ids, relation.relation_id or ""),
+    )
+
+
+def _retain_path(
+    paths: list[_Path],
+    candidate: _Path,
+    *,
+    relation_key_cache: dict[str, _RelationTieBreakKey],
+) -> None:
     """Keep the two distinct paths with the policy's deterministic ordering."""
+    if not paths:
+        paths.append(candidate)
+        return
+    if len(paths) == 2 and candidate.total_cost > paths[1].total_cost:
+        return
     if any(
-        _path_key(path, policy=policy) == _path_key(candidate, policy=policy)
+        path.total_cost == candidate.total_cost
+        and path.relation_ids == candidate.relation_ids
         for path in paths
     ):
         return
-    paths.append(candidate)
-    paths.sort(key=lambda path: _path_key(path, policy=policy))
-    del paths[2:]
+    if _path_is_better(candidate, paths[0], relation_key_cache):
+        paths.insert(0, candidate)
+        del paths[2:]
+        return
+    if len(paths) == 1 or _path_is_better(candidate, paths[1], relation_key_cache):
+        paths.insert(1, candidate)
+        del paths[2:]
 
 
 def _exhaustion_reasons(
@@ -578,23 +655,164 @@ def _ambiguity_reasons(
     return tuple(reasons)
 
 
-def _comparison_view(text: str, *, policy: MatchPolicy) -> ComparisonView:
-    """Build the policy-selected source-preserving comparison view."""
+def _comparison_view(
+    text: str,
+    *,
+    policy: MatchPolicy,
+    cache: dict[str, ComparisonView],
+) -> ComparisonView:
+    """Build or reuse the policy-selected source-preserving comparison view."""
+    cached = cache.get(text)
+    if cached is not None:
+        return cached
     if (
         policy.comparison_normalization
         is MatchComparisonNormalization.UNICODE_CASEFOLD_V1
     ):
-        return build_comparison_view(text, casefold_all=True)
+        view = build_comparison_view(text, casefold_all=True)
+        cache[text] = view
+        return view
     msg = f"unsupported comparison normalization {policy.comparison_normalization}"
     raise ValueError(msg)
 
 
-def _path_key(path: _Path, *, policy: MatchPolicy) -> tuple[float, bytes]:
-    """Return the policy-selected total-cost and deterministic tie-break key."""
-    if policy.tie_break_rule is MatchTieBreakRule.CANONICAL_RELATION_PATH_BYTES_V1:
-        return path.total_cost, canonical_relation_path_bytes(path.relations)
-    msg = f"unsupported tie-break rule {policy.tie_break_rule}"
-    raise ValueError(msg)
+def _validate_tie_break_rule(policy: MatchPolicy) -> None:
+    """Verify the policy selects a supported deterministic tie-break rule."""
+    if policy.tie_break_rule is not MatchTieBreakRule.CANONICAL_RELATION_PATH_BYTES_V1:
+        msg = f"unsupported tie-break rule {policy.tie_break_rule}"
+        raise ValueError(msg)
+
+
+def _json_str_bytes(value: str) -> bytes:
+    """Return canonical UTF-8 JSON string bytes matching json.dumps(ensure_ascii=False)."""
+    return encode_basestring(value).encode("utf-8")
+
+
+def _json_str_seq_key(values: tuple[str, ...]) -> tuple[bytes, ...]:
+    """Return an order-preserving tuple key for a JSON array of strings."""
+    return (*(_json_str_bytes(value) for value in values), b"]")
+
+
+def _artifact_range_key(artifact_range: ArtifactRange) -> _ArtifactRangeKey:
+    """Return an order-preserving tuple key for a serialized ArtifactRange."""
+    return (
+        _json_str_bytes(artifact_range.artifact_id),
+        artifact_range.artifact_sha256,
+        f"{artifact_range.byte_end},",
+        f"{artifact_range.byte_start},",
+        f"{artifact_range.grapheme_end},",
+        f"{artifact_range.grapheme_start}}}",
+    )
+
+
+def _artifact_range_seq_key(
+    ranges: tuple[ArtifactRange, ...],
+) -> tuple[_ArtifactRangeKey, ...]:
+    """Return an order-preserving tuple key for a JSON array of ArtifactRange objects."""
+    return (*(_artifact_range_key(item) for item in ranges), _ARTIFACT_RANGE_END)
+
+
+def _continuation_ref_key(
+    reference: MatchContinuationReference,
+) -> _ContinuationRefKey:
+    """Return an order-preserving tuple key for a serialized continuation reference."""
+    return (
+        _json_str_bytes(reference.continuation_id),
+        _json_str_bytes(reference.decision),
+        _json_str_bytes(reference.evidence_artifact_id),
+        _json_str_bytes(reference.evidence_artifact_path),
+        reference.evidence_sha256,
+        _artifact_range_seq_key(reference.left_fragment_grapheme_ranges),
+        _json_str_bytes(reference.left_fragment_text),
+        _json_str_bytes(reference.left_fragment_token_id),
+        _json_str_seq_key(reference.relation_source_token_ids),
+        _json_str_seq_key(reference.relation_target_token_ids),
+        _artifact_range_seq_key(reference.right_fragment_grapheme_ranges),
+        _json_str_bytes(reference.right_fragment_text),
+        _json_str_bytes(reference.right_fragment_token_id),
+    )
+
+
+def _relation_tie_break_key(
+    relation: MatchRelation,
+    cache: dict[str, _RelationTieBreakKey],
+) -> _RelationTieBreakKey:
+    """Return a cached tuple key order-isomorphic to relation.to_json_bytes()."""
+    relation_id = relation.relation_id or ""
+    cached = cache.get(relation_id)
+    if cached is not None:
+        return cached
+    continuation_key: tuple[_ContinuationRefKey, ...] = (
+        ()
+        if not relation.continuation_references
+        else (
+            *(
+                _continuation_ref_key(reference)
+                for reference in relation.continuation_references
+            ),
+            _CONTINUATION_REF_END,
+        )
+    )
+    operations_key: tuple[_MatchOpKey, ...] = (
+        ()
+        if not relation.operations
+        else (
+            *(
+                (
+                    operation.kind.value,
+                    f"{operation.source_grapheme_range[0]},{operation.source_grapheme_range[1]}]",
+                    f"{operation.target_grapheme_range[0]},{operation.target_grapheme_range[1]}]",
+                )
+                for operation in relation.operations
+            ),
+            _MATCH_OP_END,
+        )
+    )
+    key: _RelationTieBreakKey = (
+        continuation_key,
+        relation.kind.value,
+        operations_key,
+        relation_id,
+    )
+    cache[relation_id] = key
+    return key
+
+
+def _path_tie_break_is_less(
+    left: _Path,
+    right: _Path,
+    relation_key_cache: dict[str, _RelationTieBreakKey],
+) -> bool:
+    """Return whether left precedes right under canonical_relation_path_bytes."""
+    left_relations = left.relations
+    right_relations = right.relations
+    left_ids = left.relation_ids
+    right_ids = right.relation_ids
+    shared = min(len(left_relations), len(right_relations))
+    for index in range(shared):
+        if left_ids[index] == right_ids[index]:
+            continue
+        return _relation_tie_break_key(
+            left_relations[index], relation_key_cache
+        ) < _relation_tie_break_key(right_relations[index], relation_key_cache)
+    if len(left_relations) == len(right_relations):
+        return False
+    if not left_relations:
+        return True
+    if not right_relations:
+        return False
+    return len(left_relations) > len(right_relations)
+
+
+def _path_is_better(
+    candidate: _Path,
+    existing: _Path,
+    relation_key_cache: dict[str, _RelationTieBreakKey],
+) -> bool:
+    """Return whether candidate strictly precedes existing under policy ordering."""
+    if candidate.total_cost != existing.total_cost:
+        return candidate.total_cost < existing.total_cost
+    return _path_tie_break_is_less(candidate, existing, relation_key_cache)
 
 
 def _continuation_inputs(
@@ -779,6 +997,29 @@ def _relation_continuation_references(
     return tuple(references)
 
 
+def _retain_partial_path(
+    best_partials: list[tuple[tuple[int, int], _Path]],
+    state: tuple[int, int],
+    path: _Path,
+    relation_key_cache: dict[str, _RelationTieBreakKey],
+) -> None:
+    """Keep the two smallest partial DP paths under canonical policy ordering."""
+    if len(best_partials) == 2 and path.total_cost > best_partials[1][1].total_cost:
+        return
+    if not best_partials:
+        best_partials.append((state, path))
+        return
+    if _path_is_better(path, best_partials[0][1], relation_key_cache):
+        best_partials.insert(0, (state, path))
+        del best_partials[2:]
+        return
+    if len(best_partials) == 1 or _path_is_better(
+        path, best_partials[1][1], relation_key_cache
+    ):
+        best_partials.insert(1, (state, path))
+        del best_partials[2:]
+
+
 def _search_evidence(
     cells: dict[tuple[int, int], list[_Path]],
     *,
@@ -790,18 +1031,18 @@ def _search_evidence(
     grapheme_state_count: int,
     grapheme_work_count: int,
     policy: MatchPolicy,
+    relation_key_cache: dict[str, _RelationTieBreakKey],
 ) -> MatchSearchEvidence:
     """Preserve the best complete and partial dynamic-program paths."""
     complete = tuple(cells.get((source_token_count, target_token_count), ()))
-    partial_candidates: list[tuple[tuple[int, int], _Path]] = []
+    best_partials: list[tuple[tuple[int, int], _Path]] = []
     for state, paths in cells.items():
         if state == (source_token_count, target_token_count):
             continue
-        partial_candidates.extend((state, path) for path in paths)
-    partial_candidates.sort(key=lambda item: _path_key(item[1], policy=policy))
+        for path in paths:
+            _retain_partial_path(best_partials, state, path, relation_key_cache)
     partial_paths = tuple(
-        _search_path_evidence(path, state=state)
-        for state, path in partial_candidates[:2]
+        _search_path_evidence(path, state=state) for state, path in best_partials
     )
     return MatchSearchEvidence(
         source_token_count=source_token_count,
