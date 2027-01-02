@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import math
 import operator
 from typing import TYPE_CHECKING
@@ -7,6 +8,8 @@ from typing import TYPE_CHECKING
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from pdomain_book_contracts.geometry import point as point_module
+from pdomain_book_contracts.geometry.bounding_box import BoundingBox
 from pdomain_book_contracts.geometry.point import Point
 
 if TYPE_CHECKING:
@@ -195,3 +198,45 @@ def test_nan_coordinate_is_a_validation_error_on_the_wire() -> None:
         _ = TypeAdapter(Point).validate_python(
             {"x": float("nan"), "y": 1.0, "is_normalized": False}
         )
+
+
+def test_shapely_point_is_allocated_lazily_on_demand(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    allocations = 0
+    real_shapely_point = point_module.ShapelyPoint
+
+    def counted_shapely_point(x: float, y: float):
+        nonlocal allocations
+        allocations += 1
+        return real_shapely_point(x, y)
+
+    monkeypatch.setattr(point_module, "ShapelyPoint", counted_shapely_point)
+
+    p1 = Point(3.0, 4)
+    p2 = Point.from_dict({"x": 0.25, "y": 0.5, "is_normalized": True})
+    bbox = BoundingBox.from_dict(
+        {
+            "top_left": {"x": 10, "y": 20, "is_normalized": False},
+            "bottom_right": {"x": 30, "y": 40, "is_normalized": False},
+            "is_normalized": False,
+        }
+    )
+    assert (p1.x, p1.y, p2.x, p2.y) == (3, 4, 0.25, 0.5)
+    assert p1.to_dict() == {"x": 3, "y": 4, "is_normalized": False}
+    assert bbox.to_ltrb() == (10, 20, 30, 40)
+    assert p1 == Point.pixel(3, 4)
+    assert hash(p1) == hash(Point.pixel(3.0, 4.0))
+    assert copy.copy(p1) == p1
+    assert copy.deepcopy(p1) == p1
+    assert allocations == 0
+
+    first_geom = p1.as_shapely()
+    assert allocations == 1
+    assert p1.as_shapely() is first_geom
+    assert allocations == 1
+    assert (first_geom.x, first_geom.y) == (3.0, 4.0)
+
+    other = Point(0, 0, is_normalized=False)
+    assert math.isclose(p1.distance_to(other), 5.0)
+    assert allocations == 2

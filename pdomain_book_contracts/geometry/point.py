@@ -50,14 +50,16 @@ class Point:
     ``is_normalized`` (older dicts without the flag still infer it).
     """
 
-    __slots__: tuple[str, ...] = ("_geom", "_is_normalized")
-    _geom: ShapelyPoint
+    __slots__: tuple[str, ...] = ("_geom", "_is_normalized", "_x", "_y")
+    _geom: ShapelyPoint | None
     _is_normalized: bool
+    _x: float | int
+    _y: float | int
 
     def __init__(
         self, x: float | int, y: float | int, is_normalized: bool | None = None
     ) -> None:
-        """Create a point backed directly by a Shapely Point.
+        """Create a point backed lazily by a Shapely Point.
 
         Args:
             x: X coordinate (int/float or numeric string)
@@ -65,7 +67,9 @@ class Point:
             is_normalized: Optional explicit override of the inferred normalized flag.
         """
         fx, fy = self._coerce_number(x), self._coerce_number(y)
-        self._geom = ShapelyPoint(float(fx), float(fy))
+        self._x = fx
+        self._y = fy
+        self._geom = None
         self._classify()
         if is_normalized is not None:
             if is_normalized and not (self._within_unit(fx) and self._within_unit(fy)):
@@ -91,17 +95,12 @@ class Point:
         return int(f) if f.is_integer() else f
 
     def _classify(self) -> None:
-        fx = float(self._geom.x)
-        fy = float(self._geom.y)
+        fx = float(self._x)
+        fy = float(self._y)
+        if fx < 0 or fy < 0:
+            raise ValueError("Pixel point coordinates must be non-negative")
         EPS = 1e-9
-        if -EPS <= fx <= 1 + EPS and -EPS <= fy <= 1 + EPS:
-            if fx < 0 or fy < 0:
-                raise ValueError("Pixel point coordinates must be non-negative")
-            self._is_normalized = True
-        else:
-            if fx < 0 or fy < 0:
-                raise ValueError("Pixel point coordinates must be non-negative")
-            self._is_normalized = False
+        self._is_normalized = fx <= 1 + EPS and fy <= 1 + EPS
 
     def _within_unit(self, v: float | int) -> bool:
         EPS = 1e-9
@@ -111,12 +110,11 @@ class Point:
     # Properties ---------------------------------------------------------
     @property
     def x(self) -> float | int:
-        # Return int when representable exactly
-        return int(self._geom.x) if float(self._geom.x).is_integer() else self._geom.x
+        return self._x
 
     @property
     def y(self) -> float | int:
-        return int(self._geom.y) if float(self._geom.y).is_integer() else self._geom.y
+        return self._y
 
     @property
     def is_normalized(self) -> bool:
@@ -189,10 +187,14 @@ class Point:
         return cls(x, y, is_normalized=is_norm)
 
     def as_shapely(self) -> "ShapelyPoint":
-        return self._geom
+        geom = self._geom
+        if geom is None:
+            geom = ShapelyPoint(float(self._x), float(self._y))
+            self._geom = geom
+        return geom
 
     def distance_to(self, other: "Point") -> float:
-        return float(self._geom.distance(other.as_shapely()))
+        return float(self.as_shapely().distance(other.as_shapely()))
 
     # Helpers ----------------------------------------------------------
     def _is_int_like(self, value: float | int) -> bool:
