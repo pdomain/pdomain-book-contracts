@@ -26,7 +26,7 @@ repos:
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     # Keep this rev and the `ruff>=` floor in pyproject.toml on the same
     # version, or `uv run ruff check` and this hook disagree on a clean tree.
-    rev: ef6cf06c079dd6b299dfc720b0f14400c9d168e1  # frozen: v0.17.5
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
     hooks:
     -   id: ruff-check
         args: [--select, I, --fix]
@@ -34,7 +34,7 @@ repos:
         args: [--fix]
     -   id: ruff-format
 -   repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad  # frozen: v0.24.1
+    rev: f9ea9a3fc0aa417e7aa0eef0d2477acbc75278c3  # frozen: v0.25.0
     hooks:
     -   id: markdownlint-cli2
     -   id: markdownlint-cli2
